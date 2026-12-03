@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      // Mirrors the Vercel function in api/fpl/[endpoint].ts for local development:
+      // Mirrors the Cloudflare FPL route for local development:
       // /api/fpl/bootstrap-static -> https://fantasy.premierleague.com/api/bootstrap-static/
       '/api/fpl': {
         target: FPL_ORIGIN,
@@ -18,7 +18,7 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api\/fpl\/([^/?]+)\/?.*$/, '/api/$1/'),
         headers: { 'User-Agent': USER_AGENT },
       },
-      // Mirrors api/player-history.ts:
+      // Mirrors the public player-history route:
       // /api/player-history?id=123 -> /api/element-summary/123/
       '/api/player-history': {
         target: FPL_ORIGIN,
@@ -59,7 +59,7 @@ export default defineConfig({
         },
         headers: { 'User-Agent': USER_AGENT },
       },
-      // Mirrors api/team-picks.ts:
+      // Mirrors the validated team-picks route:
       // /api/team-picks?id=1&gw=5 -> https://fantasy.premierleague.com/api/entry/1/event/5/picks/
       '/api/team-picks': {
         target: FPL_ORIGIN,

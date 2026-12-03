@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ElementType, FPLData, Fixture, Player, Team } from '../types/fpl';
 import type { ManagerPicksResult } from '../types/manager';
@@ -30,6 +30,7 @@ export default function MyTeam({ data, fixtures, isMock, teamMap, posMap, onSele
   const [inputError, setInputError] = useState<string | null>(null);
   const [loading, setLoading] = useState(savedId !== '' && !isMock);
   const [result, setResult] = useState<ManagerPicksResult | null>(null);
+  const requestIdRef = useRef(0);
 
   const picksGw = getPicksGameweek(data.events);
   const adviceGw = getStartGameweek(data.events);
@@ -37,27 +38,32 @@ export default function MyTeam({ data, fixtures, isMock, teamMap, posMap, onSele
   // Reload the remembered team automatically.
   useEffect(() => {
     if (!savedId || isMock) return;
-    let cancelled = false;
+    const requestId = ++requestIdRef.current;
     fetchManagerPicks(Number(savedId), picksGw).then((next) => {
-      if (cancelled) return;
+      if (requestId !== requestIdRef.current) return;
       setResult(next);
       setLoading(false);
     });
     return () => {
-      cancelled = true;
+      if (requestId === requestIdRef.current) requestIdRef.current += 1;
     };
   }, [savedId, picksGw, isMock]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const requestId = ++requestIdRef.current;
     const id = Number(input.trim());
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!Number.isSafeInteger(id) || id <= 0) {
       setInputError('Enter your numeric FPL team ID.');
+      setResult(null);
+      setLoading(false);
       return;
     }
     setInputError(null);
+    setResult(null);
     setLoading(true);
     const next = await fetchManagerPicks(id, picksGw);
+    if (requestId !== requestIdRef.current) return;
     setResult(next);
     setLoading(false);
     if (next.status === 'ok') storeManagerId(id);
