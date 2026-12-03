@@ -137,7 +137,7 @@ All production API routes validate user-supplied identifiers before constructing
 
 If live bootstrap data is unavailable or does not match the expected shape, the dashboard uses bundled mock data and generated mock fixtures. Mock data is illustrative and must not be interpreted as current FPL statistics.
 
-The Vite development proxy mirrors the same public API paths for local development. The original Vercel handlers under `api/` are retained temporarily as a migration fallback; Both Cloudflare deployment modes reuse the validated handlers under `functions/`: Pages calls them through its function runtime, while `worker.ts` dispatches the same handlers for a standalone Worker.
+The Vite development proxy mirrors the same public API paths for local development. The original Vercel handlers under `api/` are retained temporarily as a migration fallback. Both Cloudflare deployment modes reuse the validated handlers under `functions/`: Pages calls them through its function runtime, while `worker.ts` dispatches the same handlers for a standalone Worker.
 
 ## Deployment — Cloudflare Workers (workers.dev)
 
@@ -153,9 +153,9 @@ In Cloudflare **Workers & Pages → Workers**, connect the GitHub repository and
 | Root directory | `/` |
 | Worker configuration | `wrangler.toml` |
 
-The Wrangler configuration serves `dist/` as static assets, uses the `ASSETS` binding, and invokes `worker.ts` first for `/api/*`. No FPL API key or secret is required.
+The Wrangler configuration serves `dist/` as static assets, uses the `ASSETS` binding, and invokes `worker.ts` first for `/api/*`. No FPL API key or secret is required. If Cloudflare asks for a Worker name, keep it consistent with `fpl-analytics-dashboard` in `wrangler.toml`.
 
-Verify the deployment:
+After deployment, verify these endpoints. The first two should return FPL JSON rather than the dashboard HTML document:
 
 ```bash
 curl -i https://YOUR-WORKER.workers.dev/
@@ -164,46 +164,28 @@ curl -i https://YOUR-WORKER.workers.dev/api/fpl/fixtures
 curl -i "https://YOUR-WORKER.workers.dev/api/player-history?id=1"
 ```
 
-## Deployment — Cloudflare Pages
+## Deployment — Cloudflare Pages (pages.dev)
 
-Cloudflare Pages is the primary production target. The repository is prepared for Git-based deployment, including the Pages Functions API routes.
+Pages remains supported. Create a Pages project connected to this repository and set:
 
-1. Sign in to the [Cloudflare Dashboard](https://dash.cloudflare.com/) and open **Workers & Pages**.
-2. Select **Create application → Pages → Connect to Git**.
-3. Authorize GitHub and select `robinmwaniki/fpl_analytics_Dashboard`.
-4. Set the production branch to `master`. Keep `develop` as a preview branch if desired.
-5. Use these build settings:
+| Setting | Value |
+| --- | --- |
+| Production branch | `master` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | `/` |
 
-   | Setting | Value |
-   | --- | --- |
-   | Framework preset | Vite |
-   | Production branch | `master` |
-   | Build command | `npm run build` |
-   | Build output directory | `dist` |
-   | Root directory | `/` |
-   | Environment variables | None required |
+Pages automatically discovers the root-level `functions/` directory. Keep it at the repository root; do not move it into `public/` or `dist/`. Cloudflare assigns a `*.pages.dev` hostname.
 
-6. Save and deploy. Cloudflare detects the root-level `functions/` directory and deploys its API handlers alongside the static build. Keep `functions/` at the repository root; it must not be moved inside `public/` or `dist/`.
-7. After deployment, open the generated `*.pages.dev` URL and verify the dashboard plus the API smoke tests below.
-
-### Post-deployment smoke tests
-
-Replace `YOUR-PROJECT.pages.dev` with the domain Cloudflare assigns:
+For Pages, verify the site and API routes using:
 
 ```bash
 curl -i https://YOUR-PROJECT.pages.dev/
 curl -i https://YOUR-PROJECT.pages.dev/api/fpl/bootstrap-static
 curl -i https://YOUR-PROJECT.pages.dev/api/fpl/fixtures
-curl -i "https://YOUR-PROJECT.pages.dev/api/player-history?id=1"
-curl -i "https://YOUR-PROJECT.pages.dev/api/manager-profile?id=1"
-curl -i "https://YOUR-PROJECT.pages.dev/api/manager-history?id=1"
-curl -i "https://YOUR-PROJECT.pages.dev/api/league-standings?id=1&page=1"
-curl -i "https://YOUR-PROJECT.pages.dev/api/team-picks?id=1&gw=1"
 ```
 
-The FPL API may legitimately return `404` for an example player, manager, league, or gameweek. The important checks are that the Pages Function is reached, the response is JSON, and invalid IDs return `400` without contacting the upstream API.
-
-No API key or Cloudflare secret is required by the application. Git integration and the first deployment must be authorized in your Cloudflare account; this repository change alone cannot create or authorize a Cloudflare project.
+The FPL API may legitimately return `404` for example player, manager, league, or gameweek IDs. The important checks are that the API route is reached, responses are JSON, and invalid IDs return `400` without contacting the upstream API.
 
 ## Project structure
 

@@ -106,7 +106,7 @@ export function isLeagueStandings(value: unknown): value is { standings: LeagueS
 
 /** Fetch public profile and season history in parallel for one manager. */
 export async function fetchManagerOverview(managerId: number): Promise<ManagerOverviewResult> {
-  if (!Number.isSafeInteger(managerId) || managerId <= 0) {
+  if (!Number.isSafeInteger(managerId) || managerId <= 0 || managerId > 999_999_999) {
     return { status: 'unavailable', message: 'Enter a valid numeric FPL manager ID.' };
   }
 
