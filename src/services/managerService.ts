@@ -1,7 +1,7 @@
 import type { ManagerPicks, ManagerPicksResult } from '../types/manager';
 
-// Same-origin proxy: a Vercel Function in production (api/team-picks.ts)
-// and a Vite dev-server proxy locally (vite.config.ts).
+// Same-origin API proxy: Cloudflare Pages Functions or the standalone Cloudflare Worker
+// in production, with the Vite development proxy locally.
 const PICKS_ENDPOINT = '/api/team-picks';
 const STORAGE_KEY = 'fpl-manager-id';
 
