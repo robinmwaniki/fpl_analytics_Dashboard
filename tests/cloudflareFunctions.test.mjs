@@ -94,6 +94,8 @@ test('team picks validates manager ID and gameweek bounds', async () => {
   };
 
   assert.equal((await getTeamPicks(context('https://dashboard.test/api/team-picks?id=1&gw=39'))).status, 400);
+  assert.equal((await getTeamPicks(context('https://dashboard.test/api/team-picks?id=0&gw=6'))).status, 400);
+  assert.equal((await getTeamPicks(context('https://dashboard.test/api/team-picks?id=1000000000&gw=6'))).status, 400);
   assert.equal((await getTeamPicks(context('https://dashboard.test/api/team-picks?id=1&gw=6'))).status, 200);
   assert.equal(requestedUrl, 'https://fantasy.premierleague.com/api/entry/1/event/6/picks/');
 });
