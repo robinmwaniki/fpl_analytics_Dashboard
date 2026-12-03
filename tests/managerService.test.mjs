@@ -48,6 +48,7 @@ test('fetchManagerPicks rejects invalid manager IDs and gameweeks without a requ
   };
 
   assert.deepEqual(await fetchManagerPicks(0, 1), { status: 'unavailable' });
+  assert.deepEqual(await fetchManagerPicks(1_000_000_000, 1), { status: 'unavailable' });
   assert.deepEqual(await fetchManagerPicks(123, 39), { status: 'unavailable' });
   assert.equal(called, false);
 });

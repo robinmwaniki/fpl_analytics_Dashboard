@@ -62,6 +62,7 @@ export async function fetchManagerPicks(managerId: number, gameweek: number): Pr
   if (
     !Number.isSafeInteger(managerId)
     || managerId <= 0
+    || managerId > 999_999_999
     || !Number.isInteger(gameweek)
     || gameweek < 1
     || gameweek > MAX_GAMEWEEK

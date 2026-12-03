@@ -110,7 +110,9 @@ test('fetchManagerOverview handles missing and invalid manager IDs', async () =>
     return Response.json(profile);
   };
   const invalid = await fetchManagerOverview(0);
+  const oversized = await fetchManagerOverview(1_000_000_000);
   assert.equal(invalid.status, 'unavailable');
+  assert.equal(oversized.status, 'unavailable');
   assert.equal(called, false);
 });
 
