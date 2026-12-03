@@ -4,7 +4,7 @@ interface PagesContext {
   request: Request;
 }
 
-const MANAGER_ID_PATTERN = /^\d{1,9}$/;
+const MANAGER_ID_PATTERN = /^[1-9]\d{0,8}$/;
 const MAX_GAMEWEEK = 38;
 
 export async function onRequestGet(context: PagesContext): Promise<Response> {

@@ -1,7 +1,7 @@
 import type { DashboardData, FPLData, Fixture } from '../types/fpl';
 
-// Same-origin proxy: a Vercel Function in production (api/fpl/[endpoint].ts)
-// and a Vite dev-server proxy locally (vite.config.ts).
+// Same-origin API proxy: Cloudflare Pages Functions or the standalone Cloudflare Worker
+// in production, with the Vite development proxy locally.
 const API_BASE = '/api/fpl';
 
 // A synthetic 38-round sample season. These events are never presented as the live FPL gameweek.

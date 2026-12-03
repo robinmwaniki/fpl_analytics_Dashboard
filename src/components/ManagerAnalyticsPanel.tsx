@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, RefreshCw, Search, Trophy } from 'lucide-react';
 import { fetchLeagueStandings, fetchManagerOverview } from '../services/managerAnalyticsService';
 import { readStoredManagerId, storeManagerId } from '../services/managerService';
@@ -13,20 +13,32 @@ export default function ManagerAnalyticsPanel() {
   const [selectedLeagueId, setSelectedLeagueId] = useState<number | null>(null);
   const [standings, setStandings] = useState<StandingsState>({ status: 'idle' });
   const [page, setPage] = useState(1);
+  const overviewRequestId = useRef(0);
+  const standingsRequestId = useRef(0);
 
   const loadLeaguePage = async (leagueId: number, nextPage: number) => {
+    const requestId = ++standingsRequestId.current;
     setStandings({ status: 'loading' });
+    const result = await fetchLeagueStandings(leagueId, nextPage);
+
+    // Ignore responses from a previously selected league or manager.
+    if (requestId !== standingsRequestId.current) return;
+
     setPage(nextPage);
-    setStandings(await fetchLeagueStandings(leagueId, nextPage));
+    setStandings(result);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const requestId = ++overviewRequestId.current;
+    // A new manager invalidates every outstanding standings request.
+    standingsRequestId.current += 1;
     const parsedId = Number(managerId.trim());
 
     if (!Number.isSafeInteger(parsedId) || parsedId <= 0) {
       setOverview({ status: 'unavailable', message: 'Enter a valid numeric FPL manager ID.' });
       setStandings({ status: 'idle' });
+      setSelectedLeagueId(null);
       return;
     }
 
@@ -34,8 +46,11 @@ export default function ManagerAnalyticsPanel() {
     setOverview({ status: 'loading' });
     setStandings({ status: 'idle' });
     setSelectedLeagueId(null);
+    setPage(1);
 
     const result = await fetchManagerOverview(parsedId);
+    if (requestId !== overviewRequestId.current) return;
+
     setOverview(result);
 
     if (result.status === 'ok' && result.profile.leagues.classic.length > 0) {
@@ -49,6 +64,7 @@ export default function ManagerAnalyticsPanel() {
     const leagueId = Number(value);
     if (!Number.isSafeInteger(leagueId) || leagueId <= 0) return;
     setSelectedLeagueId(leagueId);
+    setPage(1);
     await loadLeaguePage(leagueId, 1);
   };
 
