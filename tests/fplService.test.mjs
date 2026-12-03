@@ -42,6 +42,15 @@ test('isFPLData accepts a structurally valid bootstrap payload', () => {
   assert.equal(isFPLData(MOCK_FPL_DATA), true);
 });
 
+test('isFPLData accepts live FPL teams whose strength is null', () => {
+  const livePayload = {
+    ...MOCK_FPL_DATA,
+    teams: MOCK_FPL_DATA.teams.map((team) => ({ ...team, strength: null })),
+  };
+
+  assert.equal(isFPLData(livePayload), true);
+});
+
 test('isFPLData rejects missing collections and malformed player fields', () => {
   assert.equal(isFPLData({ ...MOCK_FPL_DATA, elements: [] }), false);
   const invalidPlayerData = {
@@ -69,6 +78,19 @@ test('loadDashboardData returns live data when both feeds are valid', async () =
   assert.deepEqual(result.data, MOCK_FPL_DATA);
   assert.deepEqual(result.fixtures, fixturePayload);
   assert.equal(result.sourceMessage, null);
+});
+
+test('loadDashboardData keeps a valid live bootstrap when team strength is null', async () => {
+  const livePayload = {
+    ...MOCK_FPL_DATA,
+    teams: MOCK_FPL_DATA.teams.map((team) => ({ ...team, strength: null })),
+  };
+  mockFetch({ bootstrap: livePayload });
+  const result = await loadDashboardData();
+
+  assert.equal(result.sourceStatus, 'live');
+  assert.equal(result.isMock, false);
+  assert.deepEqual(result.data, livePayload);
 });
 
 test('loadDashboardData preserves live players when the fixture feed fails', async () => {

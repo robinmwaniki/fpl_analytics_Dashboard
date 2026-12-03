@@ -66,8 +66,8 @@ function buildMockFixtures(): Fixture[] {
         event: firstDemoEvent + round,
         team_h: home.id,
         team_a: away.id,
-        team_h_difficulty: away.strength,
-        team_a_difficulty: home.strength,
+        team_h_difficulty: away.strength ?? 3,
+        team_a_difficulty: home.strength ?? 3,
         kickoff_time: null,
         finished: false,
       });
@@ -76,7 +76,6 @@ function buildMockFixtures(): Fixture[] {
 
   return fixtures;
 }
-
 
 const API_TIMEOUT_MS = 12_000;
 
@@ -133,7 +132,7 @@ export function isFPLData(value: unknown): value is FPLData {
       isFiniteNumber(team.id) &&
       isString(team.name) &&
       isString(team.short_name) &&
-      isFiniteNumber(team.strength)
+      (team.strength === null || isFiniteNumber(team.strength))
     ) &&
     Array.isArray(events) &&
     events.every((event) =>
