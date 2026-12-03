@@ -7,7 +7,8 @@ export interface Team {
   id: number;
   name: string;
   short_name: string;
-  strength: number;
+  /** FPL may omit team strength data and return null. */
+  strength: number | null;
 }
 
 export interface Player {
