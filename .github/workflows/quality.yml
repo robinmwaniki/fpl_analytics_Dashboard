@@ -39,6 +39,12 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev
 
+      - name: Diagnose development dependency advisories
+        if: always()
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node --input-type=module -e 'import fs from "node:fs"; const report=JSON.parse(fs.readFileSync("/tmp/npm-audit.json", "utf8")); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) { const via=(item.via ?? []).map(v => typeof v === "string" ? v : v.name + " (" + v.range + ")").join(", "); console.log(JSON.stringify({name, severity:item.severity, isDirect:item.isDirect, range:item.range, via, fixAvailable:item.fixAvailable})); } console.log("TOTALS", JSON.stringify(report.metadata?.vulnerabilities ?? {}));'
+
       - name: Lint
         run: npm run lint
 
